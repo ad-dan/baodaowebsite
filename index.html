@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BaoDAO — Gasless DAO Governance Platform</title>
+<meta name="description" content="A full-stack Decentralized Autonomous Organization (DAO) enabling seamless, gasless governance through EIP-2771 meta-transactions." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   BaoDAO — Ultra-modern landing page
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-0: #04040c;
+  --bg-1: #07071a;
+  --bg-2: #0b0b24;
+  --surface: rgba(18, 18, 42, 0.55);
+  --surface-2: rgba(28, 28, 60, 0.5);
+  --border: rgba(124, 124, 200, 0.18);
+  --border-strong: rgba(150, 150, 230, 0.32);
+  --text: #f5f7ff;
+  --text-muted: #9aa3c7;
+  --text-dim: #6b7299;
+  --primary: #00e5ff;
+  --primary-2: #6ad7ff;
+  --accent: #8b5cf6;
+  --accent-2: #c084fc;
+  --green: #4ade80;
+  --green-2: #22d3ee;
+  --pink: #f472b6;
+  --orange: #fb923c;
+  --danger: #f87171;
+  --gradient-1: linear-gradient(135deg, #00e5ff 0%, #8b5cf6 100%);
+  --gradient-2: linear-gradient(135deg, #4ade80 0%, #00e5ff 100%);
+  --gradient-3: linear-gradient(135deg, #f472b6 0%, #8b5cf6 100%);
+  --gradient-soft: linear-gradient(180deg, rgba(0,229,255,0.08) 0%, rgba(139,92,246,0.04) 100%);
+  --shadow-glow: 0 0 60px rgba(0, 229, 255, 0.25);
+  --shadow-card: 0 24px 48px -16px rgba(0, 0, 0, 0.5);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg-0);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Animated background */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(124, 124, 200, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 124, 200, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 50%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 50%, transparent 80%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-blobs {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.5;
+  animation: blob-float 22s ease-in-out infinite;
+}
+.blob.b1 { width: 520px; height: 520px; background: #00e5ff; top: -120px; left: -120px; }
+.blob.b2 { width: 620px; height: 620px; background: #8b5cf6; top: 20%; right: -180px; animation-delay: -7s; }
+.blob.b3 { width: 480px; height: 480px; background: #4ade80; bottom: -120px; left: 30%; animation-delay: -14s; opacity: 0.28; }
+
+@keyframes blob-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -40px) scale(1.08); }
+  66% { transform: translate(-30px, 30px) scale(0.95); }
+}
+
+.noise {
+  position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   Layout helpers
+   ============================================================ */
+
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 2;
+}
+
+section { position: relative; z-index: 2; }
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+/* ============================================================
+   Navigation
+   ============================================================ */
+
+.nav {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 1240px;
+  z-index: 100;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(8, 8, 24, 0.65);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  transition: all 0.3s ease;
+}
+.nav.scrolled {
+  background: rgba(8, 8, 24, 0.85);
+  border-color: var(--border-strong);
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--gradient-1);
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 24px rgba(0, 229, 255, 0.35);
+}
+.brand-mark::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.2), transparent);
+}
+.brand-mark svg { position: relative; z-index: 1; }
+.brand-text { background: linear-gradient(120deg, #fff 30%, #b8b8ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand-text span { color: var(--primary); }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+}
+.nav-links a {
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+.nav-links a:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+
+.nav-cta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.btn-ghost {
+  color: var(--text-muted);
+  border-color: var(--border);
+  background: rgba(255,255,255,0.02);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--border-strong); background: rgba(255,255,255,0.05); }
+
+.btn-primary {
+  background: var(--gradient-1);
+  color: #04040c;
+  box-shadow: 0 6px 20px rgba(0, 229, 255, 0.3);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(0, 229, 255, 0.45); }
+
+.btn-outline {
+  border-color: var(--border-strong);
+  background: rgba(255,255,255,0.02);
+  color: var(--text);
+}
+.btn-outline:hover { background: rgba(0, 229, 255, 0.08); border-color: var(--primary); color: var(--primary); }
+
+.btn-lg { padding: 14px 24px; font-size: 15px; border-radius: 12px; }
+
+.mobile-toggle { display: none; }
+
+/* ============================================================
+   Hero
+   ============================================================ */
+
+.hero {
+  padding: 160px 0 80px;
+  position: relative;
+  text-align: center;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 24px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.hero-badge .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.hero h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(40px, 6.5vw, 84px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+.hero h1 .gradient {
+  background: linear-gradient(110deg, #00e5ff 0%, #8b5cf6 50%, #f472b6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  background-size: 200% 100%;
+  animation: grad-shift 6s ease infinite;
+}
+@keyframes grad-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.hero p {
+  font-size: clamp(16px, 1.6vw, 19px);
+  color: var(--text-muted);
+  max-width: 720px;
+  margin: 0 auto 40px;
+  line-height: 1.6;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 56px;
+}
+
+.hero-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+.hero-meta-item { display: flex; align-items: center; gap: 6px; }
+.hero-meta-item strong { color: var(--text); font-weight: 600; }
+
+/* ============================================================
+   Stats bar
+   ============================================================ */
+
+.stats {
+  padding: 40px 0 60px;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.stat {
+  position: relative;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+.stat:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+.stat::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  opacity: 0.6;
+}
+.stat-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  margin-bottom: 12px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.stat-icon {
+  width: 18px; height: 18px; border-radius: 5px;
+  display: grid; place-items: center;
+  background: rgba(0, 229, 255, 0.15);
+  color: var(--primary);
+}
+.stat-value {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.stat-value .accent { color: var(--primary); }
+.stat-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ============================================================
+   Section heading
+   ============================================================ */
+
+.section-head {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 64px;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  color: var(--accent-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 16px;
+}
+.section-head h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(32px, 4.5vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+.section-head h2 .grad {
+  background: linear-gradient(120deg, #00e5ff, #8b5cf6);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.section-head p {
+  font-size: 17px;
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   Features
+   ============================================================ */
+
+.features { padding: 100px 0; }
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.feature {
+  position: relative;
+  padding: 26px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.feature:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+.feature::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.12), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.feature:hover::before { opacity: 1; }
+
+.feature-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--primary);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+}
+.feature.f2 .feature-icon { background: rgba(139,92,246,0.1); color: var(--accent-2); border-color: rgba(139,92,246,0.2); }
+.feature.f3 .feature-icon { background: rgba(74,222,128,0.1); color: var(--green); border-color: rgba(74,222,128,0.2); }
+.feature.f4 .feature-icon { background: rgba(244,114,182,0.1); color: var(--pink); border-color: rgba(244,114,182,0.2); }
+.feature.f5 .feature-icon { background: rgba(251,146,60,0.1); color: var(--orange); border-color: rgba(251,146,60,0.2); }
+.feature.f6 .feature-icon { background: rgba(34,211,238,0.1); color: var(--green-2); border-color: rgba(34,211,238,0.2); }
+.feature.f7 .feature-icon { background: rgba(248,113,113,0.1); color: var(--danger); border-color: rgba(248,113,113,0.2); }
+.feature.f8 .feature-icon { background: rgba(192,132,252,0.1); color: var(--accent); border-color: rgba(192,132,252,0.2); }
+
+.feature h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+.feature p {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+/* ============================================================
+   How it works
+   ============================================================ */
+
+.how { padding: 100px 0; }
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  position: relative;
+}
+.step {
+  position: relative;
+  padding: 28px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.step-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  letter-spacing: 0.1em;
+  margin-bottom: 18px;
+  display: flex; align-items: center; gap: 8px;
+}
+.step-num::before {
+  content: '';
+  width: 18px; height: 1px;
+  background: var(--primary);
+}
+.step h4 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+}
+.step p {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+.step-visual {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--primary-2);
+  line-height: 1.7;
+}
+.step-visual .k { color: var(--accent-2); }
+.step-visual .v { color: var(--text); }
+.step-visual .c { color: var(--text-dim); }
+
+.connector {
+  position: absolute;
+  top: 50%;
+  right: -10px;
+  width: 10px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--primary), transparent);
+  z-index: 3;
+}
+
+/* ============================================================
+   Architecture / EIP-2771
+   ============================================================ */
+
+.arch { padding: 100px 0; }
+.arch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+.arch-visual {
+  position: relative;
+  padding: 32px;
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+.arch-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: relative;
+}
+.arch-flow::before {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: 28px;
+  bottom: 28px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--primary), var(--accent), var(--green));
+  opacity: 0.3;
+}
+.arch-node {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  position: relative;
+}
+.arch-node-dot {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 1;
+  color: var(--primary);
+}
+.arch-node.n2 .arch-node-dot { background: rgba(139,92,246,0.08); border-color: rgba(139,92,246,0.3); color: var(--accent-2); }
+.arch-node.n3 .arch-node-dot { background: rgba(74,222,128,0.08); border-color: rgba(74,222,128,0.3); color: var(--green); }
+.arch-node.n4 .arch-node-dot { background: rgba(244,114,182,0.08); border-color: rgba(244,114,182,0.3); color: var(--pink); }
+
+.arch-node-body {
+  flex: 1;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+}
+.arch-node-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.arch-node-title .tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 229, 255, 0.15);
+  color: var(--primary);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.arch-node-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.arch-content .eyebrow { margin-bottom: 16px; }
+.arch-content h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(28px, 3.5vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 20px;
+}
+.arch-content p {
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  font-size: 16px;
+}
+.arch-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+.arch-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14.5px;
+  color: var(--text);
+}
+.arch-list li::before {
+  content: '';
+  flex-shrink: 0;
+  width: 18px; height: 18px;
+  border-radius: 6px;
+  background: rgba(74, 222, 128, 0.15);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  margin-top: 2px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* ============================================================
+   Mock dashboard
+   ============================================================ */
+
+.demo { padding: 100px 0 120px; }
+.demo-frame {
+  position: relative;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(20,20,50,0.8), rgba(8,8,24,0.9));
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 60px 120px -30px rgba(0, 229, 255, 0.18), 0 30px 60px -20px rgba(0,0,0,0.6);
+  overflow: hidden;
+  backdrop-filter: blur(20px);
+}
+.demo-frame::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 22px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(0,229,255,0.5), rgba(139,92,246,0.5), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.demo-browser {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0,0,0,0.3);
+}
+.demo-dot {
+  width: 11px; height: 11px; border-radius: 50%;
+}
+.demo-dot.r { background: #ff5f57; }
+.demo-dot.y { background: #febc2e; }
+.demo-dot.g { background: #28c840; }
+.demo-url {
+  margin-left: 12px;
+  flex: 1;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.04);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+}
+.demo-url svg { color: var(--green); }
+
+.demo-body {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 640px;
+}
+
+/* Sidebar */
+.demo-sidebar {
+  padding: 24px 16px;
+  border-right: 1px solid var(--border);
+  background: rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.demo-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 22px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+}
+.demo-sidebar-brand-mark {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--gradient-1);
+  display: grid; place-items: center;
+  box-shadow: 0 4px 12px rgba(0,229,255,0.4);
+}
+.demo-nav-section {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 16px 12px 8px;
+  font-weight: 600;
+}
+.demo-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.demo-nav-item:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+.demo-nav-item.active {
+  background: rgba(0, 229, 255, 0.08);
+  color: var(--primary);
+  border: 1px solid rgba(0, 229, 255, 0.18);
+}
+.demo-nav-item .badge {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(244,114,182,0.15);
+  color: var(--pink);
+  font-weight: 600;
+}
+
+/* Main */
+.demo-main {
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background:
+    radial-gradient(circle at 80% 0%, rgba(0,229,255,0.05), transparent 50%),
+    radial-gradient(circle at 0% 100%, rgba(139,92,246,0.06), transparent 50%);
+}
+.demo-topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.demo-search {
+  flex: 1;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.demo-wallet {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(74,222,128,0.08);
+  border: 1px solid rgba(74,222,128,0.3);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--green);
+  font-weight: 600;
+}
+.demo-wallet::before {
+  content: '';
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+.demo-wallet .sep { width: 1px; height: 14px; background: rgba(74,222,128,0.3); margin: 0 4px; }
+.demo-wallet small { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+
+/* Dashboard cards */
+.demo-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.demo-card {
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.demo-card-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.demo-card-value {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.demo-card-delta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--green);
+  font-weight: 600;
+}
+
+/* Proposals list */
+.demo-content {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+  flex: 1;
+}
+.demo-panel {
+  padding: 18px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+}
+.demo-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.demo-panel-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+.demo-filter {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.proposal-list { display: flex; flex-direction: column; gap: 10px; }
+.proposal {
+  padding: 14px;
+  border-radius: 11px;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+.proposal:hover { background: rgba(255,255,255,0.04); border-color: var(--border-strong); }
+.proposal.active { border-color: rgba(0,229,255,0.35); background: rgba(0,229,255,0.04); }
+
+.proposal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.proposal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.proposal-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.proposal-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+.proposal-status.active { background: rgba(74,222,128,0.12); color: var(--green); border: 1px solid rgba(74,222,128,0.25); }
+.proposal-status.pending { background: rgba(251,146,60,0.12); color: var(--orange); border: 1px solid rgba(251,146,60,0.25); }
+.proposal-status.closed { background: rgba(107,114,153,0.12); color: var(--text-dim); border: 1px solid rgba(107,114,153,0.25); }
+
+.proposal-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.proposal-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.vote-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.04);
+  margin-bottom: 8px;
+}
+.vote-bar > div { transition: width 0.8s cubic-bezier(0.16,1,0.3,1); }
+.vote-for { background: linear-gradient(90deg, var(--green), var(--green-2)); }
+.vote-against { background: linear-gradient(90deg, var(--danger), var(--pink)); }
+.vote-abstain { background: var(--accent); }
+
+.vote-stats {
+  display: flex;
+  gap: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+.vote-stat { display: flex; align-items: center; gap: 4px; }
+.vote-stat .swatch { width: 8px; height: 8px; border-radius: 2px; }
+.vote-stat.for { color: var(--green); }
+.vote-stat.for .swatch { background: var(--green); }
+.vote-stat.against { color: var(--danger); }
+.vote-stat.against .swatch { background: var(--danger); }
+.vote-stat.abstain { color: var(--accent-2); }
+.vote-stat.abstain .swatch { background: var(--accent); }
+
+.proposal-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  font-size: 11.5px;
+  color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace;
+}
+.proposal-meta .time { color: var(--primary); }
+
+/* Voting action area */
+.vote-action {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.vote-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.vote-btn {
+  padding: 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.vote-btn:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+.vote-btn.f:hover { border-color: var(--green); color: var(--green); background: rgba(74,222,128,0.06); }
+.vote-btn.a:hover { border-color: var(--danger); color: var(--danger); background: rgba(248,113,113,0.06); }
+.vote-btn.x:hover { border-color: var(--accent); color: var(--accent-2); background: rgba(139,92,246,0.06); }
+.gasless-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: rgba(74,222,128,0.06);
+  border: 1px solid rgba(74,222,128,0.18);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--green);
+  font-weight: 500;
+}
+.gasless-badge .bolt { color: var(--green-2); }
+
+/* Activity feed */
+.activity-list { display: flex; flex-direction: column; gap: 10px; }
+.activity {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+.activity:hover { background: rgba(255,255,255,0.04); border-color: var(--border); }
+.activity-icon {
+  width: 30px; height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  display: grid; place-items: center;
+}
+.activity-icon.vote { background: rgba(74,222,128,0.12); color: var(--green); }
+.activity-icon.create { background: rgba(0,229,255,0.12); color: var(--primary); }
+.activity-icon.execute { background: rgba(139,92,246,0.12); color: var(--accent-2); }
+.activity-icon.delegate { background: rgba(244,114,182,0.12); color: var(--pink); }
+
+.activity-body { flex: 1; font-size: 12.5px; }
+.activity-body strong { color: var(--text); font-weight: 600; }
+.activity-body .muted { color: var(--text-muted); }
+.activity-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--text-dim);
+  margin-top: 3px;
+}
+
+/* ============================================================
+   Tech stack
+   ============================================================ */
+
+.stack { padding: 100px 0; }
+.stack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+.stack-col {
+  padding: 32px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+}
+.stack-col::after {
+  content: '';
+  position: absolute;
+  top: -50%; right: -30%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,229,255,0.1), transparent 70%);
+  pointer-events: none;
+}
+.stack-col.b::after { background: radial-gradient(circle, rgba(139,92,246,0.1), transparent 70%); }
+
+.stack-col-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+.stack-icon {
+  width: 48px; height: 48px;
+  border-radius: 13px;
+  display: grid; place-items: center;
+  background: var(--gradient-1);
+  color: #04040c;
+}
+.stack-col.b .stack-icon { background: linear-gradient(135deg, var(--accent), var(--pink)); }
+.stack-col-head h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.stack-col-head p { font-size: 13px; color: var(--text-muted); }
+.stack-items {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.stack-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border);
+  transition: all 0.2s ease;
+}
+.stack-item:hover { background: rgba(255,255,255,0.05); border-color: var(--border-strong); transform: translateY(-1px); }
+.stack-item-icon {
+  width: 36px; height: 36px;
+  border-radius: 9px;
+  display: grid; place-items: center;
+  background: rgba(0,229,255,0.1);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.stack-col.b .stack-item-icon { background: rgba(139,92,246,0.1); color: var(--accent-2); }
+.stack-item-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+.stack-item-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* ============================================================
+   CTA
+   ============================================================ */
+
+.cta {
+  padding: 80px 0 120px;
+}
+.cta-box {
+  position: relative;
+  padding: 64px 48px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(0,229,255,0.08) 0%, rgba(139,92,246,0.08) 100%);
+  border: 1px solid var(--border-strong);
+  text-align: center;
+  overflow: hidden;
+}
+.cta-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 50%, rgba(0,229,255,0.2), transparent 40%),
+    radial-gradient(circle at 80% 50%, rgba(139,92,246,0.2), transparent 40%);
+  pointer-events: none;
+}
+.cta-box > * { position: relative; }
+.cta-box h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+  line-height: 1.05;
+}
+.cta-box p {
+  font-size: 17px;
+  color: var(--text-muted);
+  margin-bottom: 32px;
+  max-width: 540px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.cta-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 56px 0 32px;
+  position: relative;
+  z-index: 2;
+  background: rgba(0,0,0,0.3);
+}
+.foot-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 40px;
+}
+.foot-brand p {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 16px;
+  max-width: 320px;
+}
+.foot-col h5 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+.foot-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.foot-col a {
+  font-size: 14px;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+.foot-col a:hover { color: var(--primary); }
+.foot-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.foot-socials { display: flex; gap: 8px; }
+.foot-socials a {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+.foot-socials a:hover { background: rgba(0,229,255,0.1); border-color: rgba(0,229,255,0.4); color: var(--primary); }
+
+/* ============================================================
+   Reveal animation
+   ============================================================ */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 1024px) {
+  .stats-grid, .features-grid, .steps { grid-template-columns: repeat(2, 1fr); }
+  .arch-grid, .stack-grid { grid-template-columns: 1fr; }
+  .demo-cards { grid-template-columns: repeat(2, 1fr); }
+  .demo-content { grid-template-columns: 1fr; }
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .mobile-toggle { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--border); }
+  .stats-grid, .features-grid, .steps, .demo-cards { grid-template-columns: 1fr 1fr; }
+  .stack-items { grid-template-columns: 1fr; }
+  .demo-body { grid-template-columns: 1fr; }
+  .demo-sidebar { display: none; }
+  .foot-grid { grid-template-columns: 1fr; }
+  .hero { padding: 130px 0 60px; }
+  .demo-content { grid-template-columns: 1fr; }
+  .vote-buttons { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .stats-grid, .features-grid, .steps, .demo-cards { grid-template-columns: 1fr; }
+  .foot-bottom { flex-direction: column; gap: 16px; }
+  .cta-box { padding: 48px 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-blobs">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+</div>
+<div class="noise"></div>
+
+<!-- ============================================================
+     Navigation
+     ============================================================ -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#" class="brand">
+      <div class="brand-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#04040c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+      </div>
+      <span class="brand-text">Bao<span>DAO</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#demo">Live demo</a></li>
+      <li><a href="#stack">Stack</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="#" class="btn btn-ghost">Docs</a>
+      <a href="https://github.com/ad-dan/baodao" target="_blank" class="btn btn-primary">
+        View Github
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     Hero
+     ============================================================ -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      <span>v1.0 — Mainnet ready</span>
+    </div>
+    <h1>
+      Governance,<br/>
+      <span class="gradient">without the gas.</span>
+    </h1>
+    <p>BaoDAO is a full-stack Decentralized Autonomous Organization enabling seamless, gasless voting through EIP-2771 meta-transactions. Members participate on-chain without paying a single wei in transaction fees — fully frictionless, fully verifiable.</p>
+    <div class="hero-cta">
+      <a href="#demo" class="btn btn-primary btn-lg">
+        Explore dashboard
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+      <a href="#how" class="btn btn-outline btn-lg">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Watch demo
+      </a>
+    </div>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        EIP-2771 secured
+      </div>
+      <div class="hero-meta-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+        Foundry tested
+      </div>
+      <div class="hero-meta-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        100% open source
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Stats
+     ============================================================ -->
+<section class="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat reveal">
+        <div class="stat-label"><span class="stat-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Members</div>
+        <div class="stat-value"><span class="counter accent" data-target="12847">0</span></div>
+        <div class="stat-delta">↑ 12.4% this week</div>
+      </div>
+      <div class="stat reveal">
+        <div class="stat-label"><span class="stat-icon" style="background:rgba(139,92,246,0.15);color:var(--accent-2)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>Proposals</div>
+        <div class="stat-value"><span class="counter" data-target="347">0</span></div>
+        <div class="stat-delta">↑ 8 today</div>
+      </div>
+      <div class="stat reveal">
+        <div class="stat-label"><span class="stat-icon" style="background:rgba(74,222,128,0.15);color:var(--green)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>Votes cast</div>
+        <div class="stat-value"><span class="counter" data-target="84293">0</span></div>
+        <div class="stat-delta">↑ 24.1%</div>
+      </div>
+      <div class="stat reveal">
+        <div class="stat-label"><span class="stat-icon" style="background:rgba(244,114,182,0.15);color:var(--pink)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>Treasury</div>
+        <div class="stat-value"><span class="accent">$</span><span class="counter" data-target="4.82" data-decimals="2">0</span><span style="color:var(--text-muted);font-size:18px;font-weight:500">M</span></div>
+        <div class="stat-delta">↑ 3.2%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Features
+     ============================================================ -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">⚡ Core capabilities</div>
+      <h2>Everything you need to <span class="grad">govern at scale</span></h2>
+      <p>From wallet-less voting to on-chain transparency, BaoDAO bundles a complete governance toolkit — built for protocols that care about accessibility.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature f1 reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><path d="M12 2 4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/></svg>
+        </div>
+        <h3>Gasless voting</h3>
+        <p>EIP-2771 meta-transactions let members vote without holding ETH. The relayer pays gas — you cast your voice.</p>
+      </div>
+      <div class="feature f2 reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>MetaMask auth</h3>
+        <p>Battle-tested wallet authentication with cryptographic vote signing. Your keys, your sovereignty.</p>
+      </div>
+      <div class="feature f3 reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <h3>Off-chain signing</h3>
+        <p>Signatures generated off-chain and verified on-chain. Cheap, instant, and verifiable by anyone.</p>
+      </div>
+      <div class="feature f4 reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <h3>Relayer network</h3>
+        <p>Decentralized relayers submit and pay gas on behalf of users — no single point of failure.</p>
+      </div>
+      <div class="feature f5 reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3>Foundry contracts</h3>
+        <p>Battle-tested Solidity smart contracts with 100% test coverage via Foundry's fuzzing suite.</p>
+      </div>
+      <div class="feature f6 reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+        </div>
+        <h3>Next.js 15</h3>
+        <p>Modern, type-safe frontend with React Server Components and lightning-fast client transitions.</p>
+      </div>
+      <div class="feature f7 reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2v20"/></svg>
+        </div>
+        <h3>Fully decentralized</h3>
+        <p>No admin keys, no upgrade backdoors — pure on-chain governance, immutable and trust-minimized.</p>
+      </div>
+      <div class="feature f8 reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <h3>Transparent records</h3>
+        <p>Every proposal, vote, and execution is auditable on-chain — verifiable by anyone, forever.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     How it works
+     ============================================================ -->
+<section class="how" id="how">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">🔄 Workflow</div>
+      <h2>From signature to <span class="grad">on-chain execution</span></h2>
+      <p>Four elegant steps turn a vote into immutable record — without ever asking the user to pay gas.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">STEP 01</div>
+        <h4>Connect wallet</h4>
+        <p>Sign in with MetaMask. Your address is your identity — no email, no password, no KYC.</p>
+        <div class="step-visual">
+<span class="c">//</span> <span class="k">connect</span>()<br/>
+<span class="k">→</span> <span class="v">0x9f3a…2c1d</span><br/>
+<span class="c">// network: mainnet</span>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">STEP 02</div>
+        <h4>Sign vote</h4>
+        <p>Choose For, Against, or Abstain. Sign an EIP-712 typed message locally — no gas required.</p>
+        <div class="step-visual">
+<span class="c">// EIP-712 payload</span><br/>
+<span class="k">proposal</span>: <span class="v">BAO-042</span><br/>
+<span class="k">choice</span>:  <span class="v">FOR</span><br/>
+<span class="k">nonce</span>:   <span class="v">12</span>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">STEP 03</div>
+        <h4>Relayer submits</h4>
+        <p>The signature is forwarded to a relayer that wraps it in a meta-transaction and broadcasts on-chain.</p>
+        <div class="step-visual">
+<span class="c">// forward()</span><br/>
+<span class="k">from</span>: <span class="v">relayer</span><br/>
+<span class="k">sig</span>: <span class="v">0xab12…7f</span><br/>
+<span class="c">// gas: paid by relayer</span>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">STEP 04</div>
+        <h4>On-chain verified</h4>
+        <p>The trusted forwarder validates the signature and records the vote — immutable and auditable forever.</p>
+        <div class="step-visual">
+<span class="c">// tx confirmed</span><br/>
+<span class="k">block</span>: <span class="v">19,283,041</span><br/>
+<span class="k">votes</span>: <span class="v">8,294 ✓</span><br/>
+<span class="c">// finalized</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Architecture
+     ============================================================ -->
+<section class="arch" id="architecture">
+  <div class="container">
+    <div class="arch-grid">
+      <div class="arch-content reveal">
+        <div class="eyebrow">🏗️ Architecture</div>
+        <h2>Powered by <span class="grad">EIP-2771</span> meta-transactions</h2>
+        <p>BaoDAO uses a battle-tested pattern that separates message signing from gas payment. The result is a governance system that's accessible to anyone — regardless of whether they hold ETH.</p>
+        <ul class="arch-list">
+          <li>Trusted forwarder contract validates signatures on-chain</li>
+          <li>User signs EIP-712 typed-data message locally</li>
+          <li>Relayer wraps signature and submits transaction, paying gas</li>
+          <li>Forward contract recovers signer via <code style="font-family:'JetBrains Mono',monospace;font-size:13px;background:rgba(0,229,255,0.1);padding:1px 6px;border-radius:4px;color:var(--primary)">ecrecover</code></li>
+          <li>Original sender context is preserved across all calls</li>
+        </ul>
+        <a href="#" class="btn btn-outline">
+          Read the spec
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+        </a>
+      </div>
+      <div class="arch-visual reveal">
+        <div class="arch-flow">
+          <div class="arch-node n1">
+            <div class="arch-node-dot">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
+            </div>
+            <div class="arch-node-body">
+              <div class="arch-node-title">Member <span class="tag">EIP-712</span></div>
+              <div class="arch-node-desc">User signs a typed vote payload locally with MetaMask. Zero gas, zero cost.</div>
+            </div>
+          </div>
+          <div class="arch-node n2">
+            <div class="arch-node-dot">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16"/><path d="m8 8 4 4-4 4"/></svg>
+            </div>
+            <div class="arch-node-body">
+              <div class="arch-node-title">Relayer <span class="tag">OFF-CHAIN</span></div>
+              <div class="arch-node-desc">Receives signature, wraps in a forward request, broadcasts to chain & pays gas.</div>
+            </div>
+          </div>
+          <div class="arch-node n3">
+            <div class="arch-node-dot">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="arch-node-body">
+              <div class="arch-node-title">Trusted Forwarder <span class="tag">EIP-2771</span></div>
+              <div class="arch-node-desc">Validates signature, recovers original signer, appends to calldata context.</div>
+            </div>
+          </div>
+          <div class="arch-node n4">
+            <div class="arch-node-dot">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+            </div>
+            <div class="arch-node-body">
+              <div class="arch-node-title">Governance <span class="tag">SOLIDITY</span></div>
+              <div class="arch-node-desc">Records vote with original <code style="font-family:'JetBrains Mono',monospace;font-size:11px;background:rgba(0,229,255,0.1);padding:1px 5px;border-radius:3px;color:var(--primary)">msg.sender</code>. Immutable on-chain history.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Mock Dashboard
+     ============================================================ -->
+<section class="demo" id="demo">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">🖥️ Live preview</div>
+      <h2>A governance dashboard <span class="grad">people actually want to use</span></h2>
+      <p>Inspect the mock interface below — the same UI our members use to vote on proposals without spending a single wei in gas.</p>
+    </div>
+
+    <div class="demo-frame reveal">
+      <div class="demo-browser">
+        <span class="demo-dot r"></span>
+        <span class="demo-dot y"></span>
+        <span class="demo-dot g"></span>
+        <div class="demo-url">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          app.baodao.eth / governance
+        </div>
+        <div style="display:flex;gap:6px;">
+          <span style="width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,0.03);border:1px solid var(--border);display:grid;place-items:center;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="demo-body">
+        <!-- Sidebar -->
+        <aside class="demo-sidebar">
+          <div class="demo-sidebar-brand">
+            <div class="demo-sidebar-brand-mark">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#04040c" stroke-width="3"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+            </div>
+            BaoDAO
+          </div>
+
+          <div class="demo-nav-section">Governance</div>
+          <div class="demo-nav-item active">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Proposals
+            <span class="badge">8</span>
+          </div>
+          <div class="demo-nav-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/><path d="M12 2 4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/></svg>
+            Delegates
+          </div>
+          <div class="demo-nav-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Members
+          </div>
+
+          <div class="demo-nav-section">Treasury</div>
+          <div class="demo-nav-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Assets
+          </div>
+          <div class="demo-nav-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+            Streams
+          </div>
+
+          <div style="margin-top:auto;padding-top:20px;border-top:1px solid var(--border);margin-top:20px;">
+            <div class="demo-nav-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              Settings
+            </div>
+            <div class="demo-nav-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Help
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="demo-main">
+          <div class="demo-topbar">
+            <div class="demo-search">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Search proposals, members, transactions…
+            </div>
+            <div class="demo-wallet">
+              <span>0x9f3a…2c1d</span>
+              <span class="sep"></span>
+              <small>2.4 ETH</small>
+            </div>
+          </div>
+
+          <div class="demo-cards">
+            <div class="demo-card">
+              <div class="demo-card-label">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/></svg>
+                Active proposals
+              </div>
+              <div class="demo-card-value">8</div>
+              <div class="demo-card-delta">↑ 2 new today</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-card-label">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                Your votes
+              </div>
+              <div class="demo-card-value">142</div>
+              <div class="demo-card-delta">100% participation</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-card-label">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Voting power
+              </div>
+              <div class="demo-card-value">12,847</div>
+              <div class="demo-card-delta">+1.2% this month</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-card-label">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 2 13 9 20 9"/><circle cx="12" cy="14" r="6"/><path d="M9 22h6"/></svg>
+                Gas saved
+              </div>
+              <div class="demo-card-value" style="color:var(--green)">~$847</div>
+              <div class="demo-card-delta">Via meta-tx</div>
+            </div>
+          </div>
+
+          <div class="demo-content">
+            <div class="demo-panel">
+              <div class="demo-panel-head">
+                <div class="demo-panel-title">Active proposals</div>
+                <div class="demo-filter">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                  Filter
+                </div>
+              </div>
+              <div class="proposal-list">
+
+                <div class="proposal active">
+                  <div class="proposal-head">
+                    <div>
+                      <div class="proposal-title-row">
+                        <span class="proposal-id">BAO-042</span>
+                        <span class="proposal-status active">Active</span>
+                      </div>
+                      <div class="proposal-title">Allocate 250k USDC to grant program for Q3 ecosystem growth</div>
+                    </div>
+                  </div>
+                  <div class="proposal-desc">Fund the next cohort of builders. Treasury allocation gated on a 7-day snapshot vote with 4% quorum.</div>
+                  <div class="vote-bar">
+                    <div class="vote-for" style="width:62%"></div>
+                    <div class="vote-against" style="width:21%"></div>
+                    <div class="vote-abstain" style="width:9%"></div>
+                  </div>
+                  <div class="vote-stats">
+                    <div class="vote-stat for"><span class="swatch"></span>For 62%</div>
+                    <div class="vote-stat against"><span class="swatch"></span>Against 21%</div>
+                    <div class="vote-stat abstain"><span class="swatch"></span>Abstain 9%</div>
+                  </div>
+                  <div class="proposal-meta">
+                    <span>Quorum 4% · 8,294 votes</span>
+                    <span class="time">⏱ 2d 14h left</span>
+                  </div>
+                  <div class="vote-action">
+                    <div class="vote-buttons">
+                      <button class="vote-btn f">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                        For
+                      </button>
+                      <button class="vote-btn a">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        Against
+                      </button>
+                      <button class="vote-btn x">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Abstain
+                      </button>
+                    </div>
+                    <div class="gasless-badge">
+                      <svg class="bolt" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                      Gas-free — relayer will submit your signature
+                    </div>
+                  </div>
+                </div>
+
+                <div class="proposal">
+                  <div class="proposal-head">
+                    <div>
+                      <div class="proposal-title-row">
+                        <span class="proposal-id">BAO-041</span>
+                        <span class="proposal-status pending">Pending</span>
+                      </div>
+                      <div class="proposal-title">Upgrade governance contract to v2 with quadratic voting</div>
+                    </div>
+                  </div>
+                  <div class="vote-bar">
+                    <div class="vote-for" style="width:48%"></div>
+                    <div class="vote-against" style="width:34%"></div>
+                    <div class="vote-abstain" style="width:6%"></div>
+                  </div>
+                  <div class="vote-stats">
+                    <div class="vote-stat for"><span class="swatch"></span>For 48%</div>
+                    <div class="vote-stat against"><span class="swatch"></span>Against 34%</div>
+                    <div class="vote-stat abstain"><span class="swatch"></span>Abstain 6%</div>
+                  </div>
+                  <div class="proposal-meta">
+                    <span>5,128 votes · Snapshot pending</span>
+                    <span class="time">⏱ starts in 6h</span>
+                  </div>
+                </div>
+
+                <div class="proposal">
+                  <div class="proposal-head">
+                    <div>
+                      <div class="proposal-title-row">
+                        <span class="proposal-id">BAO-040</span>
+                        <span class="proposal-status active">Active</span>
+                      </div>
+                      <div class="proposal-title">Partnership with LayerZero for cross-chain governance bridging</div>
+                    </div>
+                  </div>
+                  <div class="vote-bar">
+                    <div class="vote-for" style="width:71%"></div>
+                    <div class="vote-against" style="width:14%"></div>
+                    <div class="vote-abstain" style="width:5%"></div>
+                  </div>
+                  <div class="vote-stats">
+                    <div class="vote-stat for"><span class="swatch"></span>For 71%</div>
+                    <div class="vote-stat against"><span class="swatch"></span>Against 14%</div>
+                    <div class="vote-stat abstain"><span class="swatch"></span>Abstain 5%</div>
+                  </div>
+                  <div class="proposal-meta">
+                    <span>Quorum reached · 9,847 votes</span>
+                    <span class="time">⏱ 1d 02h left</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="demo-panel">
+              <div class="demo-panel-head">
+                <div class="demo-panel-title">Recent activity</div>
+                <div class="demo-filter">Live</div>
+              </div>
+              <div class="activity-list">
+                <div class="activity">
+                  <div class="activity-icon vote">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <div class="activity-body">
+                    <strong>0x7a2f…81c4</strong> <span class="muted">voted</span> <strong style="color:var(--green)">For</strong> <span class="muted">on BAO-042</span>
+                    <div class="activity-time">2 min ago · gas: $0.00</div>
+                  </div>
+                </div>
+                <div class="activity">
+                  <div class="activity-icon create">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </div>
+                  <div class="activity-body">
+                    <strong>0x9f3a…2c1d</strong> <span class="muted">created proposal</span> <strong>BAO-043</strong>
+                    <div class="activity-time">14 min ago</div>
+                  </div>
+                </div>
+                <div class="activity">
+                  <div class="activity-icon execute">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  </div>
+                  <div class="activity-body">
+                    <strong>BAO-039</strong> <span class="muted">executed · transferred</span> <strong>85k USDC</strong>
+                    <div class="activity-time">38 min ago</div>
+                  </div>
+                </div>
+                <div class="activity">
+                  <div class="activity-icon delegate">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m22 11-3-3m0 0-3 3m3-3v8"/></svg>
+                  </div>
+                  <div class="activity-body">
+                    <strong>0xb18d…9e20</strong> <span class="muted">delegated 4,200 VP to</span> <strong>0x7a2f…81c4</strong>
+                    <div class="activity-time">1 hr ago</div>
+                  </div>
+                </div>
+                <div class="activity">
+                  <div class="activity-icon vote">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <div class="activity-body">
+                    <strong>0x4f81…acb9</strong> <span class="muted">voted</span> <strong style="color:var(--danger)">Against</strong> <span class="muted">on BAO-040</span>
+                    <div class="activity-time">2 hr ago · gas: $0.00</div>
+                  </div>
+                </div>
+                <div class="activity">
+                  <div class="activity-icon create">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </div>
+                  <div class="activity-body">
+                    <strong>BAO-038</strong> <span class="muted">closed with 89% For</span>
+                    <div class="activity-time">5 hr ago</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Tech Stack
+     ============================================================ -->
+<section class="stack" id="stack">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">🛠️ Technology stack</div>
+      <h2>Battle-tested primitives, <span class="grad">composed with care</span></h2>
+      <p>Every layer of the stack is open source, audited, and selected for maximum developer ergonomics and end-user reliability.</p>
+    </div>
+    <div class="stack-grid">
+      <div class="stack-col reveal">
+        <div class="stack-col-head">
+          <div class="stack-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/></svg>
+          </div>
+          <div>
+            <h3>Blockchain layer</h3>
+            <p>On-chain logic & relayer infrastructure</p>
+          </div>
+        </div>
+        <div class="stack-items">
+          <div class="stack-item">
+            <div class="stack-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <div>
+              <div class="stack-item-name">Solidity</div>
+              <div class="stack-item-meta">^0.8.24</div>
+            </div>
+          </div>
+          <div class="stack-item">
+            <div class="stack-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+            <div>
+              <div class="stack-item-name">Foundry</div>
+              <div class="stack-item-meta">Forge · Cast · Anvil</div>
+            </div>
+          </div>
+          <div class="stack-item">
+            <div class="stack-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div>
+              <div class="stack-item-name">EIP-2771</div>
+              <div class="stack-item-meta">Trusted Forwarder</div>
+            </div>
+          </div>
+          <div class="stack-item">
+            <div class="stack-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
+            </div>
+            <div>
+              <div class="stack-item-name">Ethereum</div>
+              <div class="stack-item-meta">Mainnet & L2</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack-col b reveal">
+        <div class="stack-col-head">
+          <div class="stack-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+          </div>
+          <div>
+            <h3>Frontend layer</h3>
+            <p>Type-safe modern web stack</p>
+          </div>
+        </div>
+        <div class="stack-items">
+          <div class="stack-item">
+            <div class="stack-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
+            </div>
+            <div>
+              <div class="stack-item-name">Next.js 15</div>
+              <div class="stack-item-meta">App Router · RSC</div>
+            </div>
+          </div>
+          <div class="stack-item">
+            <div class="stack-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            </div>
+            <div>
+              <div class="stack-item-name">React 19</div>
+              <div class="stack-item-meta">Server Components</div>
+            </div>
+          </div>
+          <div class="stack-item">
+            <div class="stack-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 2h20v20H2z"/><path d="m2 12 5 5 4-4 6-6 5 5"/></svg>
+            </div>
+            <div>
+              <div class="stack-item-name">TypeScript</div>
+              <div class="stack-item-meta">strict · 100%</div>
+            </div>
+          </div>
+          <div class="stack-item">
+            <div class="stack-item-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 7v10l8 5 8-5V7l-8-5z"/><path d="m4 7 8 5 8-5"/></svg>
+            </div>
+            <div>
+              <div class="stack-item-name">Ethers.js</div>
+              <div class="stack-item-meta">v6 · typed wrappers</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CTA
+     ============================================================ -->
+<section class="cta">
+  <div class="container">
+    <div class="cta-box reveal">
+      <h2>Governance should be <span style="background:var(--gradient-2);-webkit-background-clip:text;background-clip:text;color:transparent">free, fast, and fair.</span></h2>
+      <p>Join the next generation of DAOs where participation isn't gated by gas fees. Build with BaoDAO today.</p>
+      <div class="cta-actions">
+        <a href="#" class="btn btn-primary btn-lg">
+          Start building
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+        <a href="#" class="btn btn-outline btn-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.69 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.18c0 .31.21.68.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+          View on GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     Footer
+     ============================================================ -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#" class="brand">
+          <div class="brand-mark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#04040c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+          </div>
+          <span class="brand-text">Bao<span>DAO</span></span>
+        </a>
+        <p>Gasless DAO governance powered by EIP-2771 meta-transactions. Built for protocols that value accessibility, transparency, and decentralization.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Product</h5>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#demo">Dashboard</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#">Smart contracts</a></li>
+          <li><a href="#">Relayer network</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>Developers</h5>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">API reference</a></li>
+          <li><a href="#">GitHub</a></li>
+          <li><a href="#">Bug bounty</a></li>
+          <li><a href="#">Audit reports</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>Community</h5>
+        <ul>
+          <li><a href="#">Discord</a></li>
+          <li><a href="#">Twitter / X</a></li>
+          <li><a href="#">Forum</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Brand kit</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div>© 2026 BaoDAO Labs. Open source under MIT.</div>
+      <div class="foot-socials">
+        <a href="#" aria-label="Twitter">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a href="#" aria-label="GitHub">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.69 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.18c0 .31.21.68.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+        </a>
+        <a href="#" aria-label="Discord">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+        </a>
+        <a href="#" aria-label="Mirror">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7"/><path d="M3 7l9 6 9-6"/><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   Sticky nav effect
+   ============================================================ */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 24);
+});
+
+/* ============================================================
+   Counter animation
+   ============================================================ */
+const animateCounter = (el) => {
+  const target = parseFloat(el.dataset.target);
+  const decimals = parseInt(el.dataset.decimals || '0', 10);
+  const duration = 1800;
+  const start = performance.now();
+
+  const step = (now) => {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 4);
+    const val = target * eased;
+    if (decimals > 0) {
+      el.textContent = val.toFixed(decimals);
+    } else {
+      el.textContent = Math.floor(val).toLocaleString();
+    }
+    if (progress < 1) requestAnimationFrame(step);
+    else {
+      if (decimals > 0) el.textContent = target.toFixed(decimals);
+      else el.textContent = target.toLocaleString();
+    }
+  };
+  requestAnimationFrame(step);
+};
+
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      animateCounter(entry.target);
+      counterObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.counter').forEach((el) => counterObserver.observe(el));
+
+/* ============================================================
+   Scroll reveal
+   ============================================================ */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+/* ============================================================
+   Proposal interactivity
+   ============================================================ */
+document.querySelectorAll('.proposal').forEach((p) => {
+  p.addEventListener('click', (e) => {
+    if (e.target.closest('.vote-btn')) return;
+    document.querySelectorAll('.proposal').forEach((q) => q.classList.remove('active'));
+    p.classList.add('active');
+  });
+});
+
+document.querySelectorAll('.vote-btn').forEach((b) => {
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const proposal = b.closest('.proposal');
+    document.querySelectorAll('.vote-btn', proposal).forEach((x) => {
+      x.style.background = '';
+      x.style.color = '';
+      x.style.borderColor = '';
+    });
+    const cls = b.classList.contains('f') ? 'green' : b.classList.contains('a') ? 'danger' : 'accent';
+    const colors = {
+      green:  { bg: 'rgba(74,222,128,0.12)', border: 'rgba(74,222,128,0.4)', text: 'var(--green)' },
+      danger: { bg: 'rgba(248,113,113,0.12)', border: 'rgba(248,113,113,0.4)', text: 'var(--danger)' },
+      accent: { bg: 'rgba(139,92,246,0.12)', border: 'rgba(139,92,246,0.4)', text: 'var(--accent-2)' },
+    };
+    const c = colors[cls];
+    b.style.background = c.bg;
+    b.style.borderColor = c.border;
+    b.style.color = c.text;
+    setTimeout(() => {
+      b.style.background = '';
+      b.style.borderColor = '';
+      b.style.color = '';
+    }, 1200);
+  });
+});
+
+/* ============================================================
+   Activity feed ticker — adds a new item every 8s
+   ============================================================ */
+const sampleActivities = [
+  { kind: 'vote', who: '0x2e9a…b401', action: 'voted', choice: 'For', color: 'var(--green)', proposal: 'BAO-042', time: 'just now', gas: '· gas: $0.00' },
+  { kind: 'delegate', who: '0xc0ff…ee17', action: 'delegated 1,800 VP to', color: null, target: '0x9f3a…2c1d', time: 'just now' },
+  { kind: 'create', who: '0x6d2c…4f88', action: 'created proposal', color: null, proposal: 'BAO-044', time: 'just now' },
+  { kind: 'vote', who: '0xb4f1…728d', action: 'voted', choice: 'Against', color: 'var(--danger)', proposal: 'BAO-040', time: 'just now', gas: '· gas: $0.00' },
+  { kind: 'execute', who: 'BAO-039', action: 'queued for execution', color: null, proposal: '', time: 'just now' },
+];
+
+const activityList = document.querySelector('.activity-list');
+let activityIndex = 0;
+
+const renderActivity = (a) => {
+  const iconMap = {
+    vote: `<div class="activity-icon vote"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>`,
+    create: `<div class="activity-icon create"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>`,
+    execute: `<div class="activity-icon execute"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>`,
+    delegate: `<div class="activity-icon delegate"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m22 11-3-3m0 0-3 3m3-3v8"/></svg></div>`,
+  };
+  let body = '';
+  if (a.kind === 'vote') {
+    body = `<strong>${a.who}</strong> <span class="muted">${a.action}</span> <strong style="color:${a.color}">${a.choice}</strong> <span class="muted">on ${a.proposal}</span><div class="activity-time">${a.time} ${a.gas}</div>`;
+  } else if (a.kind === 'delegate') {
+    body = `<strong>${a.who}</strong> <span class="muted">${a.action}</span> <strong>${a.target}</strong><div class="activity-time">${a.time}</div>`;
+  } else if (a.kind === 'create') {
+    body = `<strong>${a.who}</strong> <span class="muted">${a.action}</span> <strong>${a.proposal}</strong><div class="activity-time">${a.time}</div>`;
+  } else if (a.kind === 'execute') {
+    body = `<strong>${a.who}</strong> <span class="muted">${a.action}</span><div class="activity-time">${a.time}</div>`;
+  }
+  const div = document.createElement('div');
+  div.className = 'activity';
+  div.style.opacity = '0';
+  div.style.transform = 'translateY(-8px)';
+  div.style.transition = 'all 0.5s ease';
+  div.innerHTML = iconMap[a.kind] + `<div class="activity-body">${body}</div>`;
+  activityList.prepend(div);
+  requestAnimationFrame(() => {
+    div.style.opacity = '1';
+    div.style.transform = 'translateY(0)';
+  });
+  while (activityList.children.length > 6) {
+    const last = activityList.lastElementChild;
+    last.style.transition = 'all 0.4s ease';
+    last.style.opacity = '0';
+    last.style.transform = 'translateY(8px)';
+    setTimeout(() => last.remove(), 400);
+  }
+};
+
+setInterval(() => {
+  renderActivity(sampleActivities[activityIndex % sampleActivities.length]);
+  activityIndex++;
+}, 6500);
+
+/* ============================================================
+   Smooth scroll for anchor links
+   ============================================================ */
+document.querySelectorAll('a[href^="#"]').forEach((a) => {
+  a.addEventListener('click', (e) => {
+    const href = a.getAttribute('href');
+    if (href.length > 1) {
+      const el = document.querySelector(href);
+      if (el) {
+        e.preventDefault();
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
